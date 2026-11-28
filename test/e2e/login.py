@@ -22,7 +22,8 @@ def main():
     args = parser.parse_args()
     args.result.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        # Slowed down so that each step can be followed in the recording.
+        browser = playwright.chromium.launch(slow_mo=500)
         context = browser.new_context(record_video_dir=str(args.result), viewport={'width': 1280, 'height': 720})
         page = context.new_page()
         try:
@@ -39,8 +40,11 @@ def main():
             page.wait_for_url(SP_PAGE, timeout=TIMEOUT)
             page.screenshot(path=args.result / '03-sp-attributes.png')
             body = page.locator('body').inner_text()
+            page.wait_for_timeout(2000)
         finally:
             context.close()
+            page.video.save_as(args.result / 'login.webm')
+            page.video.delete()
             browser.close()
     (args.result / 'attributes.txt').write_text(body)
     actual = dict(line.split('=', 1) for line in body.splitlines() if '=' in line)
