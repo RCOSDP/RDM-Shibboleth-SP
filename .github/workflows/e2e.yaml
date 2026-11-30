@@ -1,0 +1,27 @@
+name: e2e
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build SP image
+        run: docker build -t sp-under-test .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright
+        run: |
+          pip install -r test/e2e/requirements.txt
+          playwright install --with-deps chromium
+      - name: Log in through the test IdP
+        run: test/e2e/run.sh sp-under-test result
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-result
+          path: result/
