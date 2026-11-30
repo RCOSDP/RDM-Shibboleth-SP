@@ -2,7 +2,7 @@ FROM rockylinux:9
 
 EXPOSE 443/tcp 80/tcp
 
-ENV SHIBBOLETH_VERSION="3.6.0"
+ENV SHIBBOLETH_VERSION="3.6.1"
 
 COPY shibboleth.repo /etc/yum.repos.d/
 
